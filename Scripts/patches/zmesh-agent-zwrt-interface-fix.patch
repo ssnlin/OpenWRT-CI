@@ -1,0 +1,59 @@
+--- a/zmesh-agent/src/backends/backend_zwrt.c
++++ b/zmesh-agent/src/backends/backend_zwrt.c
+@@ -28,6 +28,7 @@
+ 
+ struct zwrt_radio_cfg {
+ 	char    uci_name[24];
++	char    phy[16];     /* UCI option phy (e.g. wl0 / phy0); not always the index */
+ 	uint8_t band;        /* 0=2.4G, 1=5G, 2=6G */
+ 	uint8_t channel;
+ 	char    htmode[16];  /* raw UCI htmode value ("", i.e. absent == auto) */
+@@ -262,6 +263,8 @@
+ 				/* "-1" is the whole wiphy, as without the option */
+ 				r->has_sub = (rest[0] >= '0' && rest[0] <= '9' && rest[1] == '\0');
+ 				r->sub = r->has_sub ? (uint8_t)(rest[0] - '0') : 0U;
++			} else if (strcmp(tok2, "phy") == 0) {
++				(void)snprintf(r->phy, sizeof(r->phy), "%.15s", rest);
+ 			}
+ 		} else if (cur_kind == 2 && ic > 0U) {
+ 			struct zwrt_iface_cfg *vi = &g_ifaces[ic - 1U];
+@@ -346,13 +349,32 @@
+ 		dst->txpower_dbm = (g_radios[i].txpower > 0U) ?
+ 				   (int8_t)g_radios[i].txpower : 0;
+ 		dst->dialect = ZMESH_DIALECT_NL80211;
+-		(void)snprintf(dst->phy_name, sizeof(dst->phy_name), "phy%zu", i);
+-		/* As mac80211.sh names them; MT7993: phy0.0-ap0, phy0.1-ap0 */
+-		if (g_radios[i].has_sub)
+-			(void)snprintf(dst->ifname, sizeof(dst->ifname), "phy0.%u-ap0",
+-				       (unsigned)g_radios[i].sub);
+-		else
+-			(void)snprintf(dst->ifname, sizeof(dst->ifname), "phy%zu-ap0", i);
++		/*
++		 * Respect the wiphy name from UCI. Modern OpenWrt images may
++		 * name it wl0/wl1 (VAPs wl0-ap0/wl1-ap0), not phy0/phy1.
++		 * The old index-only guess made iw station dump and
++		 * hostapd.<ifname> lookups use nonexistent interfaces, so the
++		 * controller reported zero connected clients for this node.
++		 * Keep legacy phyN names as fallback when option phy is absent.
++		 */
++		if (g_radios[i].phy[0]) {
++			(void)snprintf(dst->phy_name, sizeof(dst->phy_name), "%.15s",
++				       g_radios[i].phy);
++			if (g_radios[i].has_sub)
++				(void)snprintf(dst->ifname, sizeof(dst->ifname), "%.9s.%u-ap0",
++					       g_radios[i].phy, (unsigned)g_radios[i].sub);
++			else
++				(void)snprintf(dst->ifname, sizeof(dst->ifname), "%.11s-ap0",
++					       g_radios[i].phy);
++		} else {
++			(void)snprintf(dst->phy_name, sizeof(dst->phy_name), "phy%zu", i);
++			/* As mac80211.sh names them; MT7993: phy0.0-ap0, phy0.1-ap0 */
++			if (g_radios[i].has_sub)
++				(void)snprintf(dst->ifname, sizeof(dst->ifname), "phy0.%u-ap0",
++					       (unsigned)g_radios[i].sub);
++			else
++				(void)snprintf(dst->ifname, sizeof(dst->ifname), "phy%zu-ap0", i);
++		}
+ 		(void)snprintf(dst->ctrl_dir, sizeof(dst->ctrl_dir), "/var/run/hostapd");
+ 		if (lookup_phy_mac(i, dst->ruid))
+ 			memcpy(dst->bssid, dst->ruid, 6U);
