@@ -92,6 +92,8 @@ UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 # ZMesh 跨厂商 Mesh 套件（前端 + 多包后端 + 受控端微代理）
 UPDATE_PACKAGE "xxmesh" "xxxpush/xxmesh" "main"
 UPDATE_PACKAGE "xxmesh-agent" "xxxpush/xxmesh-agent" "main"
+UPDATE_PACKAGE "luci-app-iptv" "pbs05/openwrt-pon-userspace" "main"
+
 
 # ZMesh-Agent ZWRT backend: derive real VAP names from UCI option phy (wl0-ap0/wl1-ap0).
 # Without this, BE7000/ImmortalWRT reports zero clients to the AC.
