@@ -93,6 +93,7 @@ UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 UPDATE_PACKAGE "xxmesh" "xxxpush/xxmesh" "main"
 UPDATE_PACKAGE "xxmesh-agent" "xxxpush/xxmesh-agent" "main"
 UPDATE_PACKAGE "luci-app-iptv" "pbs05/openwrt-pon-userspace" "main"
+UPDATE_PACKAGE "lucky" "gdy666/lucky" "main"
 UPDATE_PACKAGE "luci-app-lucky" "gdy666/luci-app-lucky" "main"
 UPDATE_PACKAGE "luci-theme-xxstyle" "xxosdev/luci-theme-xxstyle" "main"
 
