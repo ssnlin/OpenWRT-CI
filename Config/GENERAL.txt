@@ -45,6 +45,9 @@ CONFIG_PACKAGE_luci-app-diskmanager=y
 # CONFIG_PACKAGE_luci-app-samba4=y
 CONFIG_PACKAGE_luci-app-upnp=y
 # CONFIG_PACKAGE_luci-app-wolultra=y
+CONFIG_PACKAGE_luci-app-zerotier=y
+CONFIG_PACKAGE_luci-app-rtp2httpd=y
+CONFIG_PACKAGE_luci-app-lucky=y
 
 #删除插件
 CONFIG_PACKAGE_luci-app-attendedsysupgrade=n
